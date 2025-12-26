@@ -1,0 +1,9 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update  # 로컬 개발시에만 update 사용
+    show-sql: true
+
+logging:
+  level:
+    com.vibe.space: DEBUG

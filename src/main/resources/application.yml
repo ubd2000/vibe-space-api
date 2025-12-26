@@ -1,0 +1,132 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: vibe-space-api
+
+  profiles:
+    active: local
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/vibespace
+    username: admin
+    password: dosel2
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # Flyway Database Migrations
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    baseline-version: 0
+    clean-disabled: false  # 개발 환경: clean 활성화
+    clean-on-validation-error: true  # 개발 환경: 검증 오류 시 자동 정리 및 재마이그레이션
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        highlight_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+    show-sql: false
+
+  # Spring Modulith Events
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
+
+# SpringDoc OpenAPI/Swagger Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    tags-sorter: alpha
+    operations-sorter: alpha
+    display-request-duration: true
+    default-models-expand-depth: 1
+    default-model-expand-depth: 1
+  show-actuator: false
+  group-configs:
+    - group: all
+      display-name: All APIs
+      paths-to-match: /api/**
+    - group: user
+      display-name: User & Creator APIs
+      paths-to-match: /api/users/**, /api/creators/**
+    - group: catalog
+      display-name: Catalog & Product APIs
+      paths-to-match: /api/products/**
+    - group: order
+      display-name: Order & Cart APIs
+      paths-to-match: /api/orders/**, /api/cart/**
+    - group: community
+      display-name: Community APIs
+      paths-to-match: /api/reviews/**, /api/posts/**
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,modulith,prometheus
+      base-path: /actuator
+
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+    modulith:
+      enabled: true
+
+  # Observability
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:vibe-space-secret-key-change-this-in-production-minimum-512-bits-required-for-hs512-algorithm}
+  expiration: 86400000  # 24 hours in milliseconds
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.vibe.space: DEBUG
+    org.springframework.modulith: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"

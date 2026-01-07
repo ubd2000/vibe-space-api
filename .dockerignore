@@ -1,0 +1,62 @@
+# Build artifacts
+build/
+target/
+.gradle/
+*.jar
+*.war
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+docs/
+
+# Logs
+*.log
+logs/
+
+# Test files
+.test/
+coverage/
+
+# Environment files
+.env
+.env.local
+
+# Docker files (don't need inside image)
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Temporary files
+tmp/
+temp/
+nul
+
+# JRebel
+rebel.xml
+jrebel-classpath-*.jar
+
+# Claude
+.claude/

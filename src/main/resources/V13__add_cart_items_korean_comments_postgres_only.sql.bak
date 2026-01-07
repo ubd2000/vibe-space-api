@@ -1,0 +1,76 @@
+-- ============================================
+-- Add Korean comments to missing tables
+-- V9에서 누락된 테이블들의 한국어 주석 추가
+-- ============================================
+
+-- ============================================
+-- Cart items table
+-- ============================================
+COMMENT ON TABLE cart_items IS '장바구니 아이템 테이블 - 사용자의 장바구니에 담긴 상품 정보';
+
+COMMENT ON COLUMN cart_items.id IS '장바구니 아이템 ID';
+COMMENT ON COLUMN cart_items.user_id IS '사용자 ID (users 테이블 참조)';
+COMMENT ON COLUMN cart_items.product_id IS '상품 ID (products 테이블 참조)';
+COMMENT ON COLUMN cart_items.quantity IS '상품 수량';
+COMMENT ON COLUMN cart_items.added_at IS '장바구니 추가 시간';
+COMMENT ON COLUMN cart_items.updated_at IS '마지막 수정 시간';
+
+-- ============================================
+-- Creators table
+-- ============================================
+COMMENT ON TABLE creators IS '크리에이터 프로필 테이블';
+
+COMMENT ON COLUMN creators.id IS '크리에이터 ID';
+COMMENT ON COLUMN creators.user_id IS '사용자 ID (users 테이블 참조)';
+COMMENT ON COLUMN creators.display_name IS '표시 이름';
+COMMENT ON COLUMN creators.avatar_url IS '프로필 이미지 URL';
+COMMENT ON COLUMN creators.description IS '크리에이터 소개';
+COMMENT ON COLUMN creators.followers IS '팔로워 수';
+COMMENT ON COLUMN creators.total_sales IS '총 판매 수';
+COMMENT ON COLUMN creators.rating IS '평균 평점 (0.0-5.0)';
+COMMENT ON COLUMN creators.total_reviews IS '총 리뷰 수';
+COMMENT ON COLUMN creators.verified IS '인증된 크리에이터 여부';
+COMMENT ON COLUMN creators.verified_at IS '인증 완료 시간';
+COMMENT ON COLUMN creators.active IS '활성화 상태';
+COMMENT ON COLUMN creators.created_at IS '생성 시간';
+COMMENT ON COLUMN creators.updated_at IS '수정 시간';
+
+-- ============================================
+-- Event outbox table
+-- ============================================
+COMMENT ON TABLE event_outbox IS '이벤트 아웃박스 테이블 - 신뢰성 있는 이벤트 발행을 위한 아웃박스 패턴';
+
+COMMENT ON COLUMN event_outbox.id IS '이벤트 ID';
+COMMENT ON COLUMN event_outbox.aggregate_type IS '집합 루트 타입 (Order, Product 등)';
+COMMENT ON COLUMN event_outbox.aggregate_id IS '집합 루트 ID';
+COMMENT ON COLUMN event_outbox.event_type IS '이벤트 타입 (OrderCreated, ProductUpdated 등)';
+COMMENT ON COLUMN event_outbox.event_version IS '이벤트 버전';
+COMMENT ON COLUMN event_outbox.payload IS '이벤트 페이로드 (JSON)';
+COMMENT ON COLUMN event_outbox.created_at IS '이벤트 생성 시간';
+COMMENT ON COLUMN event_outbox.published_at IS '이벤트 발행 완료 시간';
+COMMENT ON COLUMN event_outbox.retry_count IS '재시도 횟수';
+COMMENT ON COLUMN event_outbox.last_error IS '마지막 오류 메시지';
+
+-- ============================================
+-- Event publication table (Spring Modulith)
+-- ============================================
+COMMENT ON TABLE event_publication IS 'Spring Modulith 이벤트 발행 추적 테이블 - 미완료 이벤트 관리';
+
+COMMENT ON COLUMN event_publication.id IS '이벤트 발행 ID (UUID)';
+COMMENT ON COLUMN event_publication.listener_id IS '이벤트 리스너 식별자';
+COMMENT ON COLUMN event_publication.event_type IS '이벤트 타입';
+COMMENT ON COLUMN event_publication.serialized_event IS '직렬화된 이벤트 데이터';
+COMMENT ON COLUMN event_publication.publication_date IS '이벤트 발행 시작 시간';
+COMMENT ON COLUMN event_publication.completion_date IS '이벤트 처리 완료 시간';
+
+-- ============================================
+-- Event publication archive table
+-- ============================================
+COMMENT ON TABLE event_publication_archive IS 'Spring Modulith 이벤트 발행 아카이브 테이블 - 완료된 이벤트 보관';
+
+COMMENT ON COLUMN event_publication_archive.id IS '이벤트 발행 ID (UUID)';
+COMMENT ON COLUMN event_publication_archive.listener_id IS '이벤트 리스너 식별자';
+COMMENT ON COLUMN event_publication_archive.event_type IS '이벤트 타입';
+COMMENT ON COLUMN event_publication_archive.serialized_event IS '직렬화된 이벤트 데이터';
+COMMENT ON COLUMN event_publication_archive.publication_date IS '이벤트 발행 시작 시간';
+COMMENT ON COLUMN event_publication_archive.completion_date IS '이벤트 처리 완료 시간';

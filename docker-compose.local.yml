@@ -1,0 +1,38 @@
+# ============================================
+# Local Development Environment Override
+# ============================================
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.local.yml up -d
+
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: vibespace
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: dosel2
+    ports:
+      - "5432:5432"
+
+  app:
+    build:
+      args:
+        SPRING_PROFILE: local
+    container_name: vibe-space-api-local
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: vibespace
+      DB_USERNAME: admin
+      DB_PASSWORD: dosel2
+      JWT_SECRET: vibe-space-secret-key-change-this-in-production-minimum-512-bits-required-for-hs512-algorithm
+    volumes:
+      # Mount source code for hot reload (optional)
+      # - ./src:/app/src:ro
+      # Mount logs directory
+      - ./logs:/app/logs
+    # Enable debug port for local development
+    ports:
+      - "8081:8081"
+      - "5005:5005"  # Debug port
+    # Override entrypoint for debug mode (optional)
+    # entrypoint: ["java", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005", "-jar", "app.jar"]

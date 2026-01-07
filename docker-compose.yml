@@ -1,0 +1,72 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:18-alpine
+    container_name: vibe-space-postgres
+    environment:
+      POSTGRES_DB: vibespace
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: dosel2
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - vibe-space-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d vibespace"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Spring Boot Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vibe-space-api
+    environment:
+      # Database Configuration
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/vibespace
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: dosel2
+
+      # Flyway Configuration
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+
+      # JWT Configuration
+      JWT_SECRET: ${JWT_SECRET:-vibe-space-secret-key-change-this-in-production-minimum-512-bits-required-for-hs512-algorithm}
+
+      # Spring Profile
+      SPRING_PROFILES_ACTIVE: local
+
+      # JVM Options
+      JAVA_OPTS: >
+        -Xms512m
+        -Xmx1024m
+        -XX:+UseG1GC
+        -XX:MaxGCPauseMillis=200
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - vibe-space-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  vibe-space-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local

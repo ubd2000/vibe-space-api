@@ -1,0 +1,130 @@
+# ============================================
+# Production Environment Override
+# ============================================
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# IMPORTANT: Set environment variables before running:
+# - DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
+# - JWT_SECRET (MUST be a strong secret, minimum 512 bits)
+# ============================================
+
+services:
+  # In production, you may use an external managed database
+  # Comment out the postgres service if using external DB
+  postgres:
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    # Use named volume for data persistence
+    volumes:
+      - postgres-prod-data:/var/lib/postgresql/data
+    # Do NOT expose port publicly in production
+    # Only allow access from app container
+    ports: []
+    # Production-grade resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    # Enable WAL archiving for backup (optional)
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=200"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "effective_cache_size=1GB"
+      - "-c"
+      - "maintenance_work_mem=128MB"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "wal_buffers=16MB"
+      - "-c"
+      - "default_statistics_target=100"
+
+  app:
+    build:
+      args:
+        SPRING_PROFILE: prod
+    container_name: vibe-space-api-prod
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+      # Database Configuration (MUST be set via environment or .env file)
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+
+      # JWT Secret (CRITICAL: MUST be set to a strong secret)
+      JWT_SECRET: ${JWT_SECRET}
+
+      # Production JVM Options (set in Dockerfile, but can override here)
+      # JAVA_OPTS: "-Xms1g -Xmx2g -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError"
+
+    volumes:
+      # Mount logs directory for production monitoring
+      - ./logs:/app/logs
+      # Optionally mount config for external configuration
+      # - ./config:/app/config:ro
+
+    ports:
+      # In production, consider using a reverse proxy (nginx/traefik)
+      # and not exposing this port directly
+      - "8081:8081"
+
+    # Production resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2.5G
+        reservations:
+          cpus: '1'
+          memory: 1G
+      # Restart policy for high availability
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+    # Production healthcheck (more aggressive)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+volumes:
+  postgres-prod-data:
+    driver: local
+    # In production, consider using a more robust driver
+    # driver: rexray/ebs (AWS)
+    # driver: gcePersistentDisk (GCP)
+
+# ============================================
+# Production Deployment Checklist:
+# ============================================
+# [ ] Set strong DB_PASSWORD
+# [ ] Set strong JWT_SECRET (minimum 512 bits)
+# [ ] Configure reverse proxy (nginx/traefik)
+# [ ] Set up SSL/TLS certificates
+# [ ] Configure firewall rules
+# [ ] Set up database backups
+# [ ] Configure log aggregation (ELK, CloudWatch, etc.)
+# [ ] Set up monitoring (Prometheus + Grafana)
+# [ ] Configure alerts for health check failures
+# [ ] Review and adjust resource limits based on load
+# [ ] Enable database connection pooling (already configured in HikariCP)
+# [ ] Review P6Spy executionThreshold (set to 100ms in application-prod.yml)
+# ============================================

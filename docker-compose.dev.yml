@@ -1,0 +1,47 @@
+# ============================================
+# Development Environment Override
+# ============================================
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: ${DB_NAME:-vibespace_dev}
+      POSTGRES_USER: ${DB_USERNAME:-dev_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev_password}
+    # Use named volume for persistence
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+    # Optionally expose on different port to avoid conflicts
+    ports:
+      - "${DB_PORT:-5433}:5432"
+
+  app:
+    build:
+      args:
+        SPRING_PROFILE: dev
+    container_name: vibe-space-api-dev
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-vibespace_dev}
+      DB_USERNAME: ${DB_USERNAME:-dev_admin}
+      DB_PASSWORD: ${DB_PASSWORD:-dev_password}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-key-minimum-512-bits-required}
+    volumes:
+      # Mount logs directory for monitoring
+      - ./logs:/app/logs
+    ports:
+      - "8081:8081"
+    # Increase memory limits for dev environment
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+        reservations:
+          memory: 512M
+
+volumes:
+  postgres-dev-data:
+    driver: local

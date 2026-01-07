@@ -1,0 +1,53 @@
+# 프로덕션 환경 설정
+spring:
+  # 프로덕션에서는 P6Spy 사용하지 않음 (성능)
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate  # 프로덕션에서는 절대 validate만 사용
+    show-sql: false  # 프로덕션에서는 SQL 로그 비활성화
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50  # 프로덕션 최적화
+
+  flyway:
+    clean-disabled: true  # 프로덕션: clean 절대 비활성화
+    clean-on-validation-error: false
+
+# JWT 설정 (프로덕션에서는 환경변수 필수)
+jwt:
+  secret: ${JWT_SECRET}  # 반드시 환경변수로 제공
+  expiration: 86400000
+
+# 프로덕션 로깅 (최소화)
+logging:
+  level:
+    root: WARN
+    com.vibe.space: INFO
+    org.springframework.modulith: WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator 보안 강화
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus  # info, modulith 제외
+  endpoint:
+    health:
+      show-details: when-authorized  # 인증된 사용자만 상세 정보

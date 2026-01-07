@@ -46,7 +46,29 @@
       "Bash(./gradlew.bat clean test:*)",
       "Bash(./gradlew.bat cleanTest test --console=plain)",
       "Bash(curl:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker-compose down:*)",
+      "Bash(claude mcp add:*)",
+      "Bash(claude mcp:*)",
+      "Bash(test:*)",
+      "Bash(cat:*)",
+      "mcp__notion__notion-get-self",
+      "mcp__notion__notion-create-pages",
+      "mcp__notion__notion-search",
+      "Bash(timeout /t 40 /nobreak)",
+      "Bash(docker-compose:*)",
+      "Bash(Select-String -Pattern \"Started|Tomcat started|Failed\")",
+      "Bash(docker exec:*)",
+      "Bash(Select-String -Pattern \"Started|Flyway|migration\")",
+      "Bash(ren:*)",
+      "Bash(mv:*)",
+      "Bash(git checkout:*)",
+      "Bash(git stash:*)"
     ]
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "notion"
+  ]
 }

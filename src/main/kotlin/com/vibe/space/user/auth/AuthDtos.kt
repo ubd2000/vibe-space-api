@@ -31,7 +31,7 @@ data class RegisterRequest(
     @field:Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
     val password: String,
 
-    val fullName: String? = null
+    val nickname: String? = null
 )
 
 /**
@@ -42,7 +42,8 @@ data class AuthResponse(
     val tokenType: String = "Bearer",
     val username: String,
     val email: String,
-    val role: String
+    val role: String,
+    val id: Long
 )
 
 /**

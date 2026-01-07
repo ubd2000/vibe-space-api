@@ -18,7 +18,7 @@ Request:
   "email": "user@example.com",
   "username": "testuser",
   "password": "password123",
-  "fullName": "홍길동"
+  "nickname": "홍길동"
 }
 
 Response:
@@ -76,7 +76,7 @@ Response:
   "email": "user@example.com",
   "username": "username",
   "passwordHash": "hashed_password",
-  "fullName": "홍길동",
+  "nickname": "홍길동",
   "role": "CUSTOMER"
 }
 ```
@@ -99,9 +99,9 @@ Response:
 **사용자 정보 수정**
 ```json
 {
-  "fullName": "홍길동",
-  "bio": "자기소개",
-  "avatarUrl": "https://..."
+  "nickname": "홍길동",
+  "introduction": "자기소개",
+  "profileImageUrl": "https://..."
 }
 ```
 
@@ -181,6 +181,16 @@ Response:
 
 ### GET `/api/products/active`
 **활성 제품만 조회**
+
+### GET `/api/products/search`
+**제품 검색**
+- Query Params:
+  - `q`: 검색어 (이름, 설명)
+  - `category`: 카테고리 슬러그
+  - `minPrice`: 최소 가격
+  - `maxPrice`: 최대 가격
+
+
 
 ### GET `/api/products/{productId}`
 **제품 상세 조회**
@@ -328,6 +338,10 @@ Response:
 ### POST `/api/reviews/{reviewId}/helpful`
 **도움됨 표시**
 
+### POST `/api/reviews/{reviewId}/helpful`
+**도움됨 표시**
+
+
 ---
 
 ## 📝 Posts API (`/api/posts`)
@@ -415,13 +429,38 @@ Response:
 
 ---
 
-## 🔐 Authentication (미구현)
+## 🔐 Authentication
 
-현재 인증은 구현되지 않았습니다. Spring Security 통합 후 다음이 추가됩니다:
+JWT Bearer Token 기반 인증이 적용되어 있습니다.
+
+### 인증 방법
+
+1. `/api/auth/register` 또는 `/api/auth/login`으로 토큰 발급
+2. 인증 필요한 엔드포인트 호출 시 헤더에 토큰 포함:
 
 ```
 Authorization: Bearer {JWT_TOKEN}
 ```
+
+### 토큰 정보
+- **만료 시간**: 10분
+- **갱신**: 만료 시 재로그인 필요
+- **보안**: HS512 알고리즘 사용
+
+### 인증 필요 엔드포인트
+- `/api/users/**` (사용자 관리)
+- `/api/orders/**` (주문 관리)
+- `/api/cart/**` (장바구니)
+- `/api/wishlists/**` (위시리스트)
+- `/api/follows/**` (팔로우)
+- 기타 민감한 작업
+
+### 공개 엔드포인트
+- `/api/auth/**` (인증)
+- `/api/products/**` (GET만)
+- `/api/creators/**` (GET만)
+- `/api/reviews/**` (GET만)
+- `/api/posts/**` (GET만)
 
 ---
 
@@ -454,7 +493,7 @@ curl -X POST http://localhost:8081/api/users \
     "email": "test@example.com",
     "username": "testuser",
     "passwordHash": "hashed123",
-    "fullName": "테스트 사용자"
+    "nickname": "테스트 사용자"
   }'
 
 # 장바구니에 추가
@@ -484,6 +523,23 @@ curl -X POST http://localhost:8081/api/cart/items \
 
 ---
 
-**생성일**: 2025년 1월
-**버전**: 1.0
-**상태**: Spring Security 미적용 (인증/권한 없음)
+## 📝 변경 이력
+
+### v1.1 (2026년 1월)
+- **User API 필드명 변경** (프로필 화면 용어 통일)
+  - `fullName` → `nickname` (화면 표시용 닉네임)
+  - `avatarUrl` → `profileImageUrl` (프로필 이미지 URL)
+  - `bio` → `introduction` (자기소개)
+- **Spring Security 적용** (JWT 기반 인증)
+  - 모든 인증 필요 엔드포인트에 Bearer 토큰 필수
+  - JWT 토큰 만료 시간: 10분
+
+### v1.0 (2025년 1월)
+- 초기 API 구현
+- 7개 컨트롤러, 57개 엔드포인트
+
+---
+
+**최종 업데이트**: 2026년 1월 6일
+**현재 버전**: 1.1
+**인증**: JWT Bearer Token (10분 만료)

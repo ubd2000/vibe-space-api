@@ -20,10 +20,10 @@ class CartItem(
     val id: Long? = null,
 
     @Column(name = "user_id", nullable = false)
-    var userId: Long, // Reference to User.id
+    var userId: Long, // User.id에 대한 참조
 
     @Column(name = "product_id", nullable = false)
-    var productId: Long, // Reference to Product.id
+    var productId: Long, // Product.id에 대한 참조
 
     @Column(nullable = false)
     var quantity: Int = 1,

@@ -46,7 +46,7 @@ coverage/
 
 # Docker files (don't need inside image)
 Dockerfile
-docker-compose.yml
+docker-compose*.yml
 .dockerignore
 
 # Temporary files

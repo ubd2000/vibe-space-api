@@ -37,6 +37,7 @@ data class ProductResponse(
     val featured: Boolean,
     val creatorId: Long?,
     val categoryId: Long?,
+    val images: List<String>,
     val createdAt: String
 )
 
@@ -60,5 +61,6 @@ fun Product.toResponse() = ProductResponse(
     featured = this.featured,
     creatorId = this.creatorId,
     categoryId = this.category?.id,
+    images = this.images.toList(),
     createdAt = this.createdAt.toString()
 )

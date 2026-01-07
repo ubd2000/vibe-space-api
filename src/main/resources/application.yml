@@ -43,10 +43,10 @@ spring:
           batch_size: 20
         order_inserts: true
         order_updates: true
-    show-sql: false
+    show-sql: false  # 환경별 설정에서 제어
 
   # Spring Modulith Events
-  modulith:
+  module:
     events:
       jdbc:
         schema-initialization:
@@ -96,7 +96,7 @@ management:
       show-details: always
       probes:
         enabled: true
-    modulith:
+    module:
       enabled: true
 
   # Observability
@@ -117,16 +117,29 @@ management:
 # JWT Configuration
 jwt:
   secret: ${JWT_SECRET:vibe-space-secret-key-change-this-in-production-minimum-512-bits-required-for-hs512-algorithm}
-  expiration: 86400000  # 24 hours in milliseconds
+  expiration: 600000  # 10 minutes in milliseconds
 
-# Logging
-logging:
-  level:
-    root: INFO
-    com.vibe.space: DEBUG
-    org.springframework.modulith: DEBUG
-    org.springframework.security: DEBUG
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+# File Upload Configuration
+file:
+  upload:
+    directory: uploads
+    base-url: http://localhost:8081
+    max-file-size: 10MB
+    max-request-size: 50MB
+
+# Spring Multipart Configuration
+spring.servlet.multipart:
+  max-file-size: 10MB
+  max-request-size: 50MB
+  enabled: true
+
+# Logging (logback-spring.xml에서 프로파일별로 관리)
+# logging:
+#   level:
+#     root: INFO
+#     com.vibe.space: INFO
+#     org.springframework.modulith: INFO
+#     org.springframework.security: WARN
+#     org.hibernate.SQL: WARN
+#   pattern:
+#     console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"

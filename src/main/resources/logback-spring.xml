@@ -179,6 +179,7 @@
     <!-- ========================================== -->
     <springProfile name="prod">
         <logger name="com.vibe.space" level="INFO" additivity="false">
+            <appender-ref ref="CONSOLE"/>
             <appender-ref ref="ASYNC_FILE"/>
             <appender-ref ref="ERROR_FILE"/>
             <appender-ref ref="WARN_FILE"/>
@@ -193,6 +194,7 @@
         <logger name="org.springframework.security" level="WARN"/>
 
         <root level="WARN">
+            <appender-ref ref="CONSOLE"/>
             <appender-ref ref="ASYNC_FILE"/>
             <appender-ref ref="ASYNC_ERROR_FILE"/>
             <appender-ref ref="WARN_FILE"/>

@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component
  *
  * Phase 1 개선: Repository 직접 접근 대신 Service API를 통한 모듈 간 통신
  *
- * Note: This is NOT in the internal package because it depends on other modules' services.
- * Spring Modulith requires cross-module dependencies to be from non-internal components.
+ * 참고: 이 클래스는 다른 모듈의 서비스에 의존하기 때문에 internal 패키지에 위치하지 않습니다.
+ * Spring Modulith는 모듈 간 의존성이 non-internal 컴포넌트로부터 이루어져야 합니다.
  */
 @Component
 class CommunityEventHandler(

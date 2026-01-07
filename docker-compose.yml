@@ -1,20 +1,28 @@
+# ============================================
+# Vibe Space API - Base Docker Compose
+# Use with environment-specific overrides:
+# - docker-compose.local.yml
+# - docker-compose.dev.yml
+# - docker-compose.prod.yml
+# ============================================
+
 services:
   # PostgreSQL Database
   postgres:
     image: postgres:18-alpine
     container_name: vibe-space-postgres
     environment:
-      POSTGRES_DB: vibespace
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: dosel2
+      POSTGRES_DB: ${DB_NAME:-vibespace}
+      POSTGRES_USER: ${DB_USERNAME:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dosel2}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:
       - vibe-space-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d vibespace"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-admin} -d ${DB_NAME:-vibespace}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -25,29 +33,22 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        SPRING_PROFILE: ${SPRING_PROFILE:-local}
     container_name: vibe-space-api
     environment:
-      # Database Configuration
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/vibespace
-      SPRING_DATASOURCE_USERNAME: admin
-      SPRING_DATASOURCE_PASSWORD: dosel2
+      # Spring Profile (set via .env file or override)
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-local}
 
-      # Flyway Configuration
-      SPRING_FLYWAY_ENABLED: "true"
-      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      # Database Configuration
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-vibespace}
+      DB_USERNAME: ${DB_USERNAME:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-dosel2}
 
       # JWT Configuration
       JWT_SECRET: ${JWT_SECRET:-vibe-space-secret-key-change-this-in-production-minimum-512-bits-required-for-hs512-algorithm}
-
-      # Spring Profile
-      SPRING_PROFILES_ACTIVE: local
-
-      # JVM Options
-      JAVA_OPTS: >
-        -Xms512m
-        -Xmx1024m
-        -XX:+UseG1GC
-        -XX:MaxGCPauseMillis=200
     ports:
       - "8081:8081"
     depends_on:
@@ -70,3 +71,15 @@ networks:
 volumes:
   postgres-data:
     driver: local
+
+# ============================================
+# Usage:
+# ============================================
+# Local:   docker-compose -f docker-compose.yml -f docker-compose.local.yml up -d
+# Dev:     docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# Prod:    docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Or use .env file with SPRING_PROFILE variable:
+# echo "SPRING_PROFILE=local" > .env
+# docker-compose up -d
+# ============================================

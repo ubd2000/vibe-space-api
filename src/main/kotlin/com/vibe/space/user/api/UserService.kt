@@ -40,7 +40,7 @@ interface UserService {
         email: String,
         username: String,
         passwordHash: String,
-        fullName: String? = null,
+        nickname: String? = null,
         role: UserRole = UserRole.CUSTOMER
     ): UserResponse
 
@@ -49,9 +49,9 @@ interface UserService {
      */
     fun updateUser(
         id: Long,
-        fullName: String?,
-        bio: String?,
-        avatarUrl: String?
+        nickname: String?,
+        introduction: String?,
+        profileImageUrl: String?
     ): UserResponse?
 
     /**
@@ -78,4 +78,9 @@ interface UserService {
      * 사용자명 존재 여부 확인
      */
     fun existsByUsername(username: String): Boolean
+
+    /**
+     * 비밀번호 변경
+     */
+    fun changePassword(id: Long, currentPassword: String, newPassword: String): Boolean
 }

@@ -35,13 +35,46 @@ com.vibe.space/
 
 ## 🚀 빠른 시작
 
-### 사전 요구사항
+### 방법 1: Docker Compose (권장)
+
+#### 사전 요구사항
+- Docker 20.10+
+- Docker Compose 2.0+
+
+#### 실행
+
+```bash
+# 1. 컨테이너 빌드 및 실행
+docker-compose up -d
+
+# 2. 로그 확인
+docker-compose logs -f app
+
+# 3. 상태 확인
+docker-compose ps
+
+# 4. 중지
+docker-compose down
+
+# 5. 데이터 포함 완전 삭제
+docker-compose down -v
+```
+
+애플리케이션이 http://localhost:8081 에서 실행됩니다.
+
+**포함 서비스**:
+- PostgreSQL 18 (포트 5432)
+- Vibe Space API (포트 8081)
+
+### 방법 2: 로컬 개발 환경
+
+#### 사전 요구사항
 - Java 21+
 - Kotlin 1.9+
 - PostgreSQL 18+
 - Gradle 8+
 
-### 1. 데이터베이스 설정
+#### 1. 데이터베이스 설정
 
 ```bash
 # PostgreSQL 데이터베이스 생성
@@ -52,7 +85,7 @@ psql -c "CREATE USER admin WITH PASSWORD 'dosel2';"
 psql -c "GRANT ALL PRIVILEGES ON DATABASE vibespace TO admin;"
 ```
 
-### 2. 애플리케이션 실행
+#### 2. 애플리케이션 실행
 
 ```bash
 # 빌드
@@ -62,9 +95,80 @@ psql -c "GRANT ALL PRIVILEGES ON DATABASE vibespace TO admin;"
 ./gradlew bootRun
 ```
 
-애플리케이션이 http://localhost:8081 에서 실행됩니다.
+## 🐳 Docker
 
-### 3. API 테스트
+### Dockerfile 구조
+
+**Multi-stage build**로 최적화:
+- Stage 1: Gradle로 애플리케이션 빌드
+- Stage 2: JRE만 포함한 경량 런타임 이미지
+
+### Docker Compose 서비스
+
+```yaml
+services:
+  postgres:   # PostgreSQL 18 데이터베이스
+  app:        # Spring Boot 애플리케이션
+```
+
+### 주요 명령어
+
+```bash
+# 빌드 및 실행
+docker-compose up -d
+
+# 재빌드 (코드 변경 시)
+docker-compose up -d --build
+
+# 로그 확인
+docker-compose logs -f app        # 앱 로그
+docker-compose logs -f postgres   # DB 로그
+
+# 컨테이너 접속
+docker-compose exec app sh        # 앱 컨테이너
+docker-compose exec postgres psql -U admin -d vibespace  # DB 접속
+
+# 중지 및 삭제
+docker-compose down              # 컨테이너만 삭제
+docker-compose down -v           # 볼륨 포함 삭제
+```
+
+### 환경 변수 커스터마이징
+
+`.env` 파일 생성 (`.env.example` 참고):
+
+```bash
+# .env.example을 복사
+cp .env.example .env
+
+# 필요한 값 수정
+vi .env
+```
+
+### Docker만 사용 (Compose 없이)
+
+```bash
+# PostgreSQL 실행
+docker run -d \
+  --name vibe-space-postgres \
+  -e POSTGRES_DB=vibespace \
+  -e POSTGRES_USER=admin \
+  -e POSTGRES_PASSWORD=dosel2 \
+  -p 5432:5432 \
+  postgres:18-alpine
+
+# 애플리케이션 빌드
+docker build -t vibe-space-api .
+
+# 애플리케이션 실행
+docker run -d \
+  --name vibe-space-api \
+  -p 8081:8081 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/vibespace \
+  vibe-space-api
+```
+
+## 🧪 API 테스트
 
 **Swagger UI**: http://localhost:8081/swagger-ui.html
 
@@ -80,7 +184,7 @@ curl -X POST http://localhost:8081/api/auth/register \
     "email": "user@example.com",
     "username": "testuser",
     "password": "password123",
-    "fullName": "홍길동"
+    "nickname": "홍길동"
   }'
 ```
 
@@ -254,6 +358,7 @@ src/
 
 - [리팩토링 요약](./REFACTORING_SUMMARY.md) - Spring Modulith 구조 개선 내역
 - [API 엔드포인트](./API_ENDPOINTS.md) - 전체 API 상세 문서
+- [모듈 간 통신 가이드](./MODULE_COMMUNICATION_GUIDE.md) - Spring Modulith 모듈 간 통신 방법
 
 ## 🤝 기여
 
@@ -269,5 +374,21 @@ Vibe Space Team
 
 ---
 
-**버전**: 1.0.0
-**마지막 업데이트**: 2025-12-24
+## 📝 변경 이력
+
+### v1.1.0 (2026-01-06)
+- User API 필드명 변경 (프로필 화면 용어 통일)
+  - `fullName` → `nickname`
+  - `avatarUrl` → `profileImageUrl`
+  - `bio` → `introduction`
+- JWT 토큰 만료 시간 변경 (24시간 → 10분)
+- PasswordEncoder를 사용한 비밀번호 변경 기능 개선
+- 업로드 파일 접근 권한 개선 (`/uploads/**` 공개)
+
+### v1.0.0 (2025-12-24)
+- 초기 릴리즈
+
+---
+
+**버전**: 1.1.0
+**마지막 업데이트**: 2026-01-06

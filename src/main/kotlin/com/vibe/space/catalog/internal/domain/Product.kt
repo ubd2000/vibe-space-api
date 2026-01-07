@@ -1,6 +1,7 @@
 package com.vibe.space.catalog.internal.domain
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Comment
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
@@ -18,50 +19,63 @@ import java.time.LocalDateTime
 class Product(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Comment("상품 ID")
     val id: Long? = null,
 
     @Column(nullable = false, length = 200)
+    @Comment("상품명")
     var name: String,
 
     @Column(length = 2000)
+    @Comment("상품 설명")
     var description: String? = null,
 
     @Column(nullable = false, precision = 10, scale = 2)
+    @Comment("판매 가격")
     var price: BigDecimal,
 
     @Column(precision = 10, scale = 2)
+    @Comment("원가")
     var originalPrice: BigDecimal? = null,
 
     @Column
+    @Comment("할인율 (%)")
     var discountPercent: Double? = null,
 
     @Column(nullable = false)
+    @Comment("재고 수량")
     var stock: Int = 0,
 
     @Column(name = "creator_id")
-    var creatorId: Long? = null, // Reference to Creator.id - loose coupling
+    @Comment("크리에이터 ID (느슨한 결합)")
+    var creatorId: Long? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     var category: Category? = null,
 
-    // Statistics
+    // 통계
     @Column(nullable = false)
+    @Comment("좋아요 수")
     var likes: Int = 0,
 
     @Column(nullable = false)
+    @Comment("조회수")
     var views: Int = 0,
 
     @Column(nullable = false)
+    @Comment("판매 수량")
     var sales: Int = 0,
 
     @Column(nullable = false)
+    @Comment("평균 평점")
     var rating: Double = 0.0,
 
     @Column(nullable = false)
+    @Comment("리뷰 개수")
     var reviewCount: Int = 0,
 
-    // Collections stored in separate tables
+    // 별도 테이블에 저장되는 컬렉션
     @ElementCollection
     @CollectionTable(
         name = "product_images",
@@ -69,6 +83,7 @@ class Product(
     )
     @Column(name = "image_url", length = 500)
     @OrderColumn(name = "display_order")
+    @Comment("상품 이미지 URL 목록")
     var images: MutableList<String> = mutableListOf(),
 
     @ElementCollection
@@ -78,6 +93,7 @@ class Product(
         indexes = [Index(name = "idx_product_tags_tag", columnList = "tag")]
     )
     @Column(name = "tag", length = 50)
+    @Comment("상품 태그")
     var tags: MutableSet<String> = mutableSetOf(),
 
     @ElementCollection
@@ -87,6 +103,7 @@ class Product(
     )
     @Column(name = "feature", length = 200)
     @OrderColumn(name = "display_order")
+    @Comment("상품 특징")
     var features: MutableList<String> = mutableListOf(),
 
     @ElementCollection
@@ -95,22 +112,28 @@ class Product(
         joinColumns = [JoinColumn(name = "product_id")]
     )
     @Column(name = "format", length = 50)
+    @Comment("파일 형식")
     var formats: MutableSet<String> = mutableSetOf(),
 
     @Column(nullable = false)
+    @Comment("활성화 상태")
     var active: Boolean = true,
 
     @Column(nullable = false)
+    @Comment("추천 상품 여부")
     var featured: Boolean = false,
 
     @Column(nullable = false, updatable = false)
+    @Comment("생성 시간")
     val createdAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(nullable = false)
+    @Comment("수정 시간")
     var updatedAt: LocalDateTime = LocalDateTime.now(),
 
     @Column
-    var deletedAt: LocalDateTime? = null // Soft delete
+    @Comment("삭제 시간 (소프트 삭제)")
+    var deletedAt: LocalDateTime? = null
 ) {
     @PreUpdate
     fun preUpdate() {

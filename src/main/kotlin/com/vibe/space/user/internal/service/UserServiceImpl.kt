@@ -8,6 +8,7 @@ import com.vibe.space.user.api.events.*
 import com.vibe.space.user.internal.domain.User
 import com.vibe.space.user.internal.repository.UserRepository
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -19,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional(readOnly = true)
 internal class UserServiceImpl(
     private val userRepository: UserRepository,
-    private val events: ApplicationEventPublisher
+    private val events: ApplicationEventPublisher,
+    private val passwordEncoder: PasswordEncoder
 ) : UserService {
 
     override fun getAllUsers(): List<UserResponse> {
@@ -53,7 +55,7 @@ internal class UserServiceImpl(
         email: String,
         username: String,
         passwordHash: String,
-        fullName: String?,
+        nickname: String?,
         role: UserRole
     ): UserResponse {
         // Check for duplicates
@@ -68,7 +70,7 @@ internal class UserServiceImpl(
             email = email,
             username = username,
             passwordHash = passwordHash,
-            fullName = fullName,
+            nickname = nickname,
             role = role
         )
         val savedUser = userRepository.save(user)
@@ -87,12 +89,12 @@ internal class UserServiceImpl(
     }
 
     @Transactional
-    override fun updateUser(id: Long, fullName: String?, bio: String?, avatarUrl: String?): UserResponse? {
+    override fun updateUser(id: Long, nickname: String?, introduction: String?, profileImageUrl: String?): UserResponse? {
         val user = userRepository.findById(id).orElse(null) ?: return null
 
-        fullName?.let { user.fullName = it }
-        bio?.let { user.bio = it }
-        avatarUrl?.let { user.avatarUrl = it }
+        nickname?.let { user.nickname = it }
+        introduction?.let { user.introduction = it }
+        profileImageUrl?.let { user.profileImageUrl = it }
 
         val updatedUser = userRepository.save(user)
 
@@ -155,5 +157,21 @@ internal class UserServiceImpl(
 
     override fun existsByUsername(username: String): Boolean {
         return userRepository.existsByUsername(username)
+    }
+
+    @Transactional
+    override fun changePassword(id: Long, currentPassword: String, newPassword: String): Boolean {
+        val user = userRepository.findById(id).orElse(null) ?: return false
+
+        // 현재 비밀번호 확인
+        if (!passwordEncoder.matches(currentPassword, user.passwordHash)) {
+            return false
+        }
+
+        // 새 비밀번호 암호화 후 저장
+        user.passwordHash = passwordEncoder.encode(newPassword)
+        userRepository.save(user)
+
+        return true
     }
 }

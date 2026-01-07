@@ -18,7 +18,7 @@ class Creator(
     val id: Long? = null,
 
     @Column(nullable = false, unique = true, name = "user_id")
-    var userId: Long, // Reference to User.id - loose coupling via ID
+    var userId: Long, // User.id에 대한 참조 - ID를 통한 느슨한 결합
 
     @Column(nullable = false, length = 200)
     var displayName: String,

@@ -1,21 +1,34 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:testdb
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    # PostgreSQL 설정 (로컬 환경과 동일)
+    url: jdbc:postgresql://localhost:5432/vibespace
+    driver-class-name: org.postgresql.Driver
+    username: admin
+    password: dosel2
+
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate  # 테스트 환경에서는 validate 사용 (Flyway 마이그레이션 활용)
     show-sql: true
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
-  h2:
-    console:
-      enabled: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  # Flyway 설정
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
   modulith:
     events:
       jdbc:
         schema-initialization:
           enabled: true
+
+# 테스트 환경 로깅
+logging:
+  level:
+    com.vibe.space: INFO
+    org.springframework.modulith: INFO
+    org.flywaydb: INFO

@@ -12,6 +12,8 @@ interface ProductService {
     fun getProductById(id: Long): ProductResponse?
 
     fun createProduct(name: String, description: String?, price: BigDecimal, stock: Int): ProductResponse
+    
+    fun getProductsByCreator(creatorId: Long): List<ProductResponse>
 
     fun updateProductStock(id: Long, newStock: Int): ProductResponse?
 
@@ -27,4 +29,16 @@ interface ProductService {
      * 제품 평점 업데이트 (리뷰 생성/삭제 시 호출)
      */
     fun updateRating(productId: Long, newRating: Double, reviewCount: Int): ProductResponse?
+
+    fun searchProducts(query: String?, categorySlug: String?, minPrice: BigDecimal?, maxPrice: BigDecimal?): List<ProductResponse>
+
+    /**
+     * 제품에 이미지 URL 추가
+     */
+    fun addProductImages(productId: Long, imageUrls: List<String>): ProductResponse?
+
+    /**
+     * 제품에서 이미지 URL 삭제
+     */
+    fun removeProductImage(productId: Long, imageUrl: String): ProductResponse?
 }

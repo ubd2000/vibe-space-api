@@ -10,6 +10,12 @@ spring:
       maximum-pool-size: 20
       minimum-idle: 5
 
+# P6Spy 설정 - 개발 환경: 모든 쿼리 로그
+decorator:
+  datasource:
+    p6spy:
+      execution-threshold: 0  # 모든 쿼리 로그
+
   jpa:
     hibernate:
       ddl-auto: validate  # 개발 환경에서는 validate만 사용

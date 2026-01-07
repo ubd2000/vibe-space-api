@@ -41,6 +41,10 @@ class JwtAuthenticationFilter(
                 authentication.details = WebAuthenticationDetailsSource().buildDetails(request)
 
                 SecurityContextHolder.getContext().authentication = authentication
+            } else if (jwt != null) {
+                logger.warn("Invalid JWT token for request: ${request.method} ${request.requestURI}")
+            } else {
+                logger.debug("No JWT token found for request: ${request.method} ${request.requestURI}")
             }
         } catch (ex: Exception) {
             logger.error("Could not set user authentication in security context", ex)

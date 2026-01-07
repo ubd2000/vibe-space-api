@@ -40,14 +40,14 @@ class UserServiceTest {
             email = email,
             username = username,
             passwordHash = passwordHash,
-            fullName = "Test User"
+            nickname = "Test User"
         )
 
         // then
         assertThat(user.id).isNotNull
         assertThat(user.email).isEqualTo(email)
         assertThat(user.username).isEqualTo(username)
-        assertThat(user.fullName).isEqualTo("Test User")
+        assertThat(user.nickname).isEqualTo("Test User")
         assertThat(user.active).isTrue
         assertThat(user.role).isEqualTo(UserRole.CUSTOMER)
     }
@@ -144,16 +144,16 @@ class UserServiceTest {
         // when
         val updatedUser = userService.updateUser(
             id = user.id!!,
-            fullName = "Updated Name",
-            bio = "Updated bio",
-            avatarUrl = "https://example.com/avatar.jpg"
+            nickname = "Updated Name",
+            introduction = "Updated bio",
+            profileImageUrl = "https://example.com/avatar.jpg"
         )
 
         // then
         assertThat(updatedUser).isNotNull
-        assertThat(updatedUser?.fullName).isEqualTo("Updated Name")
-        assertThat(updatedUser?.bio).isEqualTo("Updated bio")
-        assertThat(updatedUser?.avatarUrl).isEqualTo("https://example.com/avatar.jpg")
+        assertThat(updatedUser?.nickname).isEqualTo("Updated Name")
+        assertThat(updatedUser?.introduction).isEqualTo("Updated bio")
+        assertThat(updatedUser?.profileImageUrl).isEqualTo("https://example.com/avatar.jpg")
     }
 
     @Test

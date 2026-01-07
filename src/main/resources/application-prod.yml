@@ -1,11 +1,12 @@
 # 프로덕션 환경 설정
 spring:
-  # 프로덕션에서는 P6Spy 사용하지 않음 (성능)
+  # 프로덕션에서 P6Spy 사용 (느린 쿼리 모니터링용)
+  # executionThreshold 설정으로 느린 쿼리만 로그
   datasource:
-    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    url: jdbc:p6spy:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
     hikari:
       maximum-pool-size: 50
       minimum-idle: 10
@@ -21,6 +22,12 @@ spring:
       hibernate:
         jdbc:
           batch_size: 50  # 프로덕션 최적화
+
+# P6Spy 설정 - 프로덕션: 느린 쿼리만 로그 (성능 모니터링)
+decorator:
+  datasource:
+    p6spy:
+      execution-threshold: 100  # 100ms 이상 느린 쿼리만 로그
 
   flyway:
     clean-disabled: true  # 프로덕션: clean 절대 비활성화
@@ -39,6 +46,7 @@ logging:
     org.springframework.modulith: WARN
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
+    p6spy: WARN  # 100ms 이상 느린 쿼리만 로그 (executionThreshold 설정)
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 

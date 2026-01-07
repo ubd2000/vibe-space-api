@@ -29,11 +29,23 @@ interface ProductRepository : JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p WHERE p.featured = true AND p.active = true AND p.deletedAt IS NULL")
     fun findFeaturedProducts(): List<Product>
 
+    @Query("SELECT DISTINCT p FROM Product p JOIN p.tags t WHERE t = :tag AND p.active = true AND p.deletedAt IS NULL")
+    fun findByTag(tag: String): List<Product>
     @Query("""
         SELECT p FROM Product p
+        LEFT JOIN p.category c
         WHERE p.active = true
         AND p.deletedAt IS NULL
-        AND :tag MEMBER OF p.tags
+        AND (:query IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.description) LIKE LOWER(CONCAT('%', :query, '%')))
+        AND (:categorySlug IS NULL OR c.slug = :categorySlug)
+        AND (:minPrice IS NULL OR p.price >= :minPrice)
+        AND (:maxPrice IS NULL OR p.price <= :maxPrice)
+        ORDER BY p.createdAt DESC
     """)
-    fun findByTag(tag: String): List<Product>
+    fun searchProducts(
+        @org.springframework.data.repository.query.Param("query") query: String?,
+        @org.springframework.data.repository.query.Param("categorySlug") categorySlug: String?,
+        @org.springframework.data.repository.query.Param("minPrice") minPrice: java.math.BigDecimal?,
+        @org.springframework.data.repository.query.Param("maxPrice") maxPrice: java.math.BigDecimal?
+    ): List<Product>
 }

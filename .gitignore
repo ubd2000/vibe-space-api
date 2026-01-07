@@ -35,6 +35,9 @@ Desktop.ini
 *.log
 logs/
 
+# Uploads
+uploads/
+
 # Temporary files
 *.tmp
 *.temp
@@ -51,3 +54,9 @@ build/spring-modulith-docs/
 # Environment variables
 .env
 .env.local
+/.claude/
+
+# Docker
+*.pid
+docker-compose.override.yml
+.docker/

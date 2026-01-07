@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.test.annotation.Commit
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
@@ -38,7 +39,7 @@ import java.util.*
  */
 @SpringBootTest
 @ActiveProfiles("test")
-@Disabled("더미 데이터 생성이 필요할 때만 실행하세요")
+//@Disabled("더미 데이터 생성이 필요할 때만 실행하세요")
 class DummyDataGeneratorTest {
 
     @Autowired
@@ -76,6 +77,7 @@ class DummyDataGeneratorTest {
 
     @Test
     @Transactional
+    @Commit  // 테스트 후 데이터를 롤백하지 않고 저장
     fun `모든 테이블에 더미 데이터 생성`() {
         println("=".repeat(50))
         println("더미 데이터 생성 시작")
@@ -144,7 +146,7 @@ class DummyDataGeneratorTest {
                 email = email,
                 username = username,
                 passwordHash = password,
-                fullName = faker.name().fullName(),
+                nickname = faker.name().fullName(),
                 role = role
             )
             userIds.add(user.id)

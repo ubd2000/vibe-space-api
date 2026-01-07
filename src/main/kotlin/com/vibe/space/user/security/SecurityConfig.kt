@@ -53,24 +53,31 @@ class SecurityConfig(
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests { auth ->
                 auth
-                    // Public endpoints
+                    // 공개 엔드포인트
                     .requestMatchers("/api/auth/**").permitAll()
                     .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/api-docs/**").permitAll()
                     .requestMatchers("/actuator/**").permitAll()
                     .requestMatchers("/h2-console/**").permitAll()
+                    .requestMatchers("/uploads/**").permitAll()  // 업로드된 파일 공개 접근 허용
 
-                    // Public read-only endpoints
+                    // 공개 읽기 전용 엔드포인트
                     .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/creators/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/portfolio/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/coupons/**").permitAll()
 
-                    // Authenticated endpoints
+                    // 인증 필요 엔드포인트
                     .requestMatchers("/api/users/**").authenticated()
                     .requestMatchers("/api/orders/**").authenticated()
                     .requestMatchers("/api/cart/**").authenticated()
+                    .requestMatchers("/api/wishlists/**").authenticated()
+                    .requestMatchers("/api/follows/**").authenticated()
+                    .requestMatchers("/api/portfolio/**").authenticated()
+                    .requestMatchers("/api/coupons/**").authenticated()
 
-                    // All other requests require authentication
+                    // 기타 모든 요청은 인증 필요
                     .anyRequest().authenticated()
             }
             .authenticationProvider(authenticationProvider())

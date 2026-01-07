@@ -1,5 +1,6 @@
 package com.vibe.space.user.web
 
+import com.vibe.space.shared.storage.FileStorageService
 import com.vibe.space.user.api.UserRole
 import com.vibe.space.user.api.UserService
 import com.vibe.space.user.api.dto.*
@@ -8,37 +9,18 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 
 @Tag(name = "User", description = "사용자 관리 API")
 @RestController
 @RequestMapping("/api/users")
 class UserController(
-    private val userService: UserService
+    private val userService: UserService,
+    private val fileStorageService: FileStorageService
 ) {
-
-    /**
-     * 사용자 생성 (회원가입)
-     */
-    @Operation(summary = "회원가입", description = "새로운 사용자를 생성합니다")
-    @ApiResponses(
-        value = [
-            ApiResponse(responseCode = "201", description = "사용자 생성 성공"),
-            ApiResponse(responseCode = "400", description = "잘못된 요청 (이메일/사용자명 중복)")
-        ]
-    )
-    @PostMapping
-    fun createUser(@RequestBody request: CreateUserRequest): ResponseEntity<UserResponse> {
-        val user = userService.createUser(
-            email = request.email,
-            username = request.username,
-            passwordHash = request.passwordHash,
-            fullName = request.fullName,
-            role = request.role ?: UserRole.CUSTOMER
-        )
-        return ResponseEntity.status(HttpStatus.CREATED).body(user)
-    }
 
     /**
      * 사용자 ID로 조회
@@ -96,9 +78,9 @@ class UserController(
     ): ResponseEntity<UserResponse> {
         val user = userService.updateUser(
             userId,
-            request.fullName,
-            request.bio,
-            request.avatarUrl
+            request.nickname,
+            request.introduction,
+            request.profileImageUrl
         ) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(user)
     }
@@ -140,5 +122,76 @@ class UserController(
         } else {
             ResponseEntity.notFound().build()
         }
+    }
+
+    // --- Mock Social Endpoints (until Follow domain is implemented) ---
+
+    @PostMapping("/{userId}/follow")
+    fun followUser(@PathVariable userId: Long, @RequestBody request: Map<String, Long>): ResponseEntity<Void> {
+        // Mock: just return OK
+        return ResponseEntity.ok().build()
+    }
+
+    @DeleteMapping("/{userId}/follow")
+    fun unfollowUser(@PathVariable userId: Long, @RequestParam followerId: Long): ResponseEntity<Void> {
+        // Mock: just return OK
+        return ResponseEntity.ok().build()
+    }
+
+    @GetMapping("/{userId}/following")
+    fun getFollowing(@PathVariable userId: Long): ResponseEntity<List<UserResponse>> {
+        // Mock: return empty list or some dummy users
+        return ResponseEntity.ok(emptyList()) // Or return userService.getActiveUsers().take(3)
+    }
+    
+    @GetMapping("/{userId}/followers")
+    fun getFollowers(@PathVariable userId: Long): ResponseEntity<List<UserResponse>> {
+        // Mock: return empty list
+        return ResponseEntity.ok(emptyList())
+    }
+
+    /**
+     * 비밀번호 변경
+     */
+    @Operation(summary = "비밀번호 변경", description = "사용자의 비밀번호를 변경합니다")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "변경 성공"),
+            ApiResponse(responseCode = "400", description = "현재 비밀번호가 일치하지 않음"),
+            ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
+        ]
+    )
+    @PatchMapping("/{userId}/password")
+    fun changePassword(
+        @PathVariable userId: Long,
+        @RequestBody request: ChangePasswordRequest
+    ): ResponseEntity<Void> {
+        val changed = userService.changePassword(userId, request.currentPassword, request.newPassword)
+        return if (changed) {
+            ResponseEntity.ok().build()
+        } else {
+            ResponseEntity.badRequest().build()
+        }
+    }
+
+    /**
+     * 프로필 이미지 업로드
+     */
+    @Operation(summary = "프로필 이미지 업로드", description = "사용자의 프로필 이미지를 업로드합니다")
+    @ApiResponse(responseCode = "200", description = "업로드 성공")
+    @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
+    @PostMapping("/{userId}/avatar", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    fun uploadAvatar(
+        @PathVariable userId: Long,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<UserResponse> {
+        // 파일 저장
+        val profileImageUrl = fileStorageService.storeFile(file, "avatars")
+
+        // 사용자 정보 업데이트
+        val user = userService.updateUser(userId, null, null, profileImageUrl)
+            ?: return ResponseEntity.notFound().build()
+
+        return ResponseEntity.ok(user)
     }
 }

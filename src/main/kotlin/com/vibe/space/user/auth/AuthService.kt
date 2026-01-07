@@ -46,7 +46,8 @@ class AuthService(
             accessToken = jwt,
             username = user.username,
             email = user.email,
-            role = user.role.name
+            role = user.role.name,
+            id = user.id
         )
     }
 
@@ -73,7 +74,7 @@ class AuthService(
             email = request.email,
             username = request.username,
             passwordHash = encodedPassword,
-            fullName = request.fullName,
+            nickname = request.nickname,
             role = UserRole.CUSTOMER
         )
 
@@ -84,7 +85,8 @@ class AuthService(
             accessToken = jwt,
             username = user.username,
             email = user.email,
-            role = user.role.name
+            role = user.role.name,
+            id = user.id
         )
     }
 
@@ -107,7 +109,8 @@ class AuthService(
             accessToken = "", // 토큰은 클라이언트가 이미 가지고 있음
             username = user.username,
             email = user.email,
-            role = user.role.name
+            role = user.role.name,
+            id = user.id
         )
     }
 }

@@ -31,6 +31,10 @@ internal class ProductServiceImpl(
         return productRepository.findById(id).orElse(null)?.toResponse()
     }
 
+    override fun getProductsByCreator(creatorId: Long): List<ProductResponse> {
+        return productRepository.findByCreatorId(creatorId).map { it.toResponse() }
+    }
+
     @Transactional
     override fun createProduct(name: String, description: String?, price: BigDecimal, stock: Int): ProductResponse {
         val product = Product(
@@ -41,7 +45,6 @@ internal class ProductServiceImpl(
         )
         val savedProduct = productRepository.save(product)
 
-        // 이벤트 발행 - 다른 모듈에서 구독 가능
         events.publishEvent(
             ProductCreatedEvent(
                 productId = savedProduct.id!!,
@@ -60,7 +63,6 @@ internal class ProductServiceImpl(
 
         val updatedProduct = productRepository.save(product)
 
-        // 재고 변경 이벤트 발행
         events.publishEvent(
             ProductStockChangedEvent(
                 productId = updatedProduct.id!!,
@@ -84,10 +86,7 @@ internal class ProductServiceImpl(
     override fun updateSalesCount(productId: Long, quantity: Int): ProductResponse? {
         val product = productRepository.findById(productId).orElse(null) ?: return null
 
-        // 판매량 증가
         product.sales += quantity
-
-        // 재고 감소 (0 이하로 내려가지 않도록)
         product.stock = maxOf(0, product.stock - quantity)
 
         return productRepository.save(product).toResponse()
@@ -99,6 +98,34 @@ internal class ProductServiceImpl(
 
         product.rating = newRating
         product.reviewCount = reviewCount
+
+        return productRepository.save(product).toResponse()
+    }
+
+    override fun searchProducts(
+        query: String?,
+        categorySlug: String?,
+        minPrice: BigDecimal?,
+        maxPrice: BigDecimal?
+    ): List<ProductResponse> {
+        return productRepository.searchProducts(query, categorySlug, minPrice, maxPrice)
+            .map { it.toResponse() }
+    }
+
+    @Transactional
+    override fun addProductImages(productId: Long, imageUrls: List<String>): ProductResponse? {
+        val product = productRepository.findById(productId).orElse(null) ?: return null
+
+        product.images.addAll(imageUrls)
+
+        return productRepository.save(product).toResponse()
+    }
+
+    @Transactional
+    override fun removeProductImage(productId: Long, imageUrl: String): ProductResponse? {
+        val product = productRepository.findById(productId).orElse(null) ?: return null
+
+        product.images.remove(imageUrl)
 
         return productRepository.save(product).toResponse()
     }

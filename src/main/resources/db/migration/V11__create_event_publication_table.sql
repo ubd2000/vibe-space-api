@@ -15,9 +15,9 @@ CREATE TABLE event_publication (
 );
 
 -- Index for querying incomplete publications
+-- Note: H2 doesn't support partial indexes (WHERE clause), so we create a regular index
 CREATE INDEX idx_event_publication_completion_date
-    ON event_publication(completion_date)
-    WHERE completion_date IS NULL;
+    ON event_publication(completion_date);
 
 -- Index for publication date ordering
 CREATE INDEX idx_event_publication_publication_date
